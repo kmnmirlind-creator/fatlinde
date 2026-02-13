@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>💘 Für Fatlinde</title>
+<style>
+  :root{
+    --yes:#ff3b7a;
+    --yes2:#ff6aa0;
+    --glass: rgba(255,255,255,.12);
+    --border: rgba(255,255,255,.22);
+    --shadow: 0 18px 70px rgba(0,0,0,.38);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    overflow:hidden;
+    background:#000;
+    color:#fff;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* BACKGROUND FOTO */
+  .bg{
+    position:fixed; inset:0;
+    background:url("https://i.imgur.com/knulB14.jpeg") center/cover no-repeat;
+    transform:scale(1.10);
+    filter: brightness(.78) saturate(1.1);
+    z-index:0;
+    transition: transform 1.2s ease, filter 1.2s ease;
+    will-change: transform, filter;
+  }
+  .bg::after{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(255,59,122,.22), transparent 45%),
+      radial-gradient(circle at 70% 25%, rgba(255,255,255,.10), transparent 55%),
+      linear-gradient(to bottom, rgba(0,0,0,.12), rgba(0,0,0,.55));
+    backdrop-filter: blur(2px);
+    transition: opacity 1.2s ease;
+  }
+  .bg.final{
+    transform:scale(1.20);
+    filter: brightness(.95) saturate(1.18) contrast(1.02);
+  }
+  .bg.final::after{ opacity:.72; }
+
+  /* CUORI */
+  .hearts{position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden;}
+  .heart{
+    position:absolute; top:-12vh; opacity:.92;
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,.25));
+    animation: fall linear forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes fall{
+    0%   { transform: translate3d(var(--x), -12vh, 0) rotate(0deg); opacity:0; }
+    10%  { opacity:1; }
+    100% { transform: translate3d(calc(var(--x) + var(--drift)), 112vh, 0) rotate(var(--rot)); opacity:0.95; }
+  }
+
+  /* LAYOUT */
+  .wrap{
+    position:relative; z-index:2;
+    min-height:100svh;
+    display:grid;
+    place-items:center;
+    padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+  }
+  .card{
+    width:min(560px,94vw);
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    padding: 22px 16px 16px;
+    text-align:center;
+    backdrop-filter: blur(10px);
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* ORBIT GLOW */
+  .orbit{
+    position:absolute;
+    inset:-60%;
+    background: radial-gradient(circle at 50% 50%, rgba(255,59,122,.20), transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,.10), transparent 55%);
+    filter: blur(18px);
+    animation: orbit 5.8s linear infinite;
+    opacity:.9;
+    pointer-events:none;
+  }
+  @keyframes orbit{
+    0%{ transform: rotate(0deg) translateX(8%) rotate(0deg); }
+    100%{ transform: rotate(360deg) translateX(8%) rotate(-360deg); }
+  }
+
+  .content{position:relative; z-index:2}
+
+  h1{
+    margin:4px 0 8px;
+    font-size: clamp(22px, 5.9vw, 34px);
+    line-height:1.12;
+    text-shadow: 0 12px 30px rgba(0,0,0,.45);
+  }
+  p{
+    margin:0 0 14px;
+    font-size: clamp(16px, 4.7vw, 20px);
+    line-height:1.35;
+    text-shadow: 0 12px 30px rgba(0,0,0,.45);
+  }
+  .hint{margin-top:10px; font-size:13px; opacity:.9}
+
+  /* BOTTONI */
+  .btnArea{
+    position:relative;
+    height: 160px;
+    margin-top: 6px;
+  }
+  button{
+    border:0;
+    padding:14px 18px;
+    border-radius:18px;
+    font-size:18px;
+    min-width:145px;
+    box-shadow: 0 12px 26px rgba(0,0,0,.30);
+    touch-action: manipulation;
+    user-select:none;
+    cursor:pointer;
+    transition: transform .12s ease, filter .2s ease;
+  }
+  button:active{ transform: scale(.98); }
+
+  #yes{
+    position:absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color:#fff;
+    background: linear-gradient(135deg, var(--yes), var(--yes2));
+    animation: pulse 1.7s ease-in-out infinite;
+    z-index:2;
+  }
+  @keyframes pulse{
+    0%,100%{ filter:brightness(1); transform: translateY(-50%) scale(1); }
+    50%    { filter:brightness(1.10); transform: translateY(-50%) scale(1.03); }
+  }
+
+  #no{
+    position:absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%) scale(1);
+    background: rgba(255,255,255,.92);
+    color:#111;
+    transform-origin:center;
+    z-index:3;
+  }
+
+  /* RISULTATO + SPARKLE */
+  .result{
+    position:relative;
+    margin-top: 14px;
+    font-size: clamp(16px, 4.8vw, 22px);
+    font-weight: 900;
+    text-shadow: 0 14px 35px rgba(0,0,0,.55);
+    opacity:0;
+    transform: translateY(12px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  .result.show{ opacity:1; transform: translateY(0); }
+  .result small{
+    display:block;
+    font-weight:700;
+    opacity:.93;
+    margin-top:6px;
+  }
+
+  .sparkBurst{
+    position:absolute; inset:-18px;
+    pointer-events:none;
+    opacity:0;
+  }
+  .sparkBurst.show{ opacity:1; animation: burst 1.1s ease-out forwards; }
+  @keyframes burst{
+    0%{ transform: scale(.7); filter: blur(1px); }
+    60%{ transform: scale(1.12); filter: blur(0px); }
+    100%{ transform: scale(1.0); opacity:0; }
+  }
+  .sparkDot{
+    position:absolute;
+    width:8px; height:8px; border-radius:999px;
+    background: rgba(255,255,255,.95);
+    box-shadow: 0 0 18px rgba(255,255,255,.65);
+  }
+
+  /* INTRO */
+  .intro{
+    position:fixed; inset:0;
+    z-index:6;
+    display:grid;
+    place-items:center;
+    background: rgba(0,0,0,.65);
+    backdrop-filter: blur(8px);
+    transition: opacity .6s ease;
+  }
+  .intro.hide{ opacity:0; pointer-events:none; }
+  .intro .box{
+    width:min(520px, 90vw);
+    padding:18px 16px;
+    border-radius:22px;
+    background: rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow: var(--shadow);
+    text-align:center;
+  }
+  .intro h2{ margin:0 0 8px; font-size: clamp(18px, 5vw, 22px); }
+  .intro p{ margin:0; font-size:14px; opacity:.92; }
+  .intro .tap{
+    margin-top:12px;
+    display:inline-block;
+    padding:12px 16px;
+    border-radius:16px;
+    background: linear-gradient(135deg, rgba(255,59,122,.95), rgba(255,106,160,.95));
+    color:#fff;
+    font-weight:900;
+    box-shadow: 0 12px 26px rgba(0,0,0,.35);
+  }
+
+  /* CONFETTI */
+  canvas#confetti{
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:7;
+  }
+
+  /* FINAL OVERLAY */
+  .finalOverlay{
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:5;
+    opacity:0;
+    transition: opacity 1.3s ease;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(255,59,122,.18), transparent 55%),
+      radial-gradient(circle at 50% 70%, rgba(255,255,255,.08), transparent 60%);
+  }
+  .finalOverlay.show{ opacity:1; }
+
+  /* SHAKE + GOD MODE */
+  .shake{ animation: shake .35s ease-in-out 1; }
+  @keyframes shake{
+    0%,100%{ transform: translateZ(0); }
+    20%{ transform: translate3d(-2px,0,0); }
+    40%{ transform: translate3d(2px,0,0); }
+    60%{ transform: translate3d(-1px,0,0); }
+    80%{ transform: translate3d(1px,0,0); }
+  }
+
+  .god{
+    position:fixed; inset:0;
+    display:grid; place-items:center;
+    text-align:center;
+    font-weight: 950;
+    font-size: clamp(26px, 7vw, 48px);
+    background: rgba(0,0,0,.45);
+    backdrop-filter: blur(6px);
+    z-index: 9999;
+    opacity:0;
+    transition: opacity .5s ease;
+    pointer-events:none;
+    text-shadow: 0 18px 45px rgba(0,0,0,.6);
+  }
+
+  /* 🔊 Ton an button */
+  .soundBtn{
+    position:fixed;
+    right: 12px;
+    top: calc(env(safe-area-inset-top) + 12px);
+    z-index: 8;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-weight: 850;
+    font-size: 14px;
+    min-width: auto;
+    background: rgba(0,0,0,.38);
+    color:#fff;
+    border: 1px solid rgba(255,255,255,.18);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 26px rgba(0,0,0,.30);
+  }
+
+  /* ===== FINAL 999 CINEMATIC ===== */
+  body.cinematic .bg{
+    transform: scale(1.32);
+    filter: brightness(1.05) saturate(1.22) contrast(1.06);
+  }
+  body.cinematic .bg::after{ opacity: .82; }
+
+  body.cinematic .card{
+    transform: translateY(-10px) scale(1.03);
+    transition: transform 900ms cubic-bezier(.2,.9,.2,1);
+  }
+
+  @keyframes haloPulse{
+    0%   { opacity:.35; transform: scale(.98); }
+    50%  { opacity:.62; transform: scale(1.03); }
+    100% { opacity:.35; transform: scale(.98); }
+  }
+  .halo{
+    position: fixed;
+    inset: -20%;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(255,59,122,.35), transparent 55%),
+      radial-gradient(circle at 55% 60%, rgba(255,255,255,.10), transparent 60%);
+    filter: blur(18px);
+  }
+  body.cinematic .halo{
+    opacity: 1;
+    animation: haloPulse 1.4s ease-in-out infinite;
+  }
+
+
+  /* ===== FINAL 999+ FLASH + SPARKLE WAVE ===== */
+  .flash{
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.85), rgba(255,255,255,.35) 35%, rgba(255,255,255,0) 70%);
+    opacity: 0;
+  }
+  .flash.show{
+    animation: flashPop 650ms ease-out forwards;
+  }
+  @keyframes flashPop{
+    0%{ opacity: 0; }
+    20%{ opacity: .85; }
+    100%{ opacity: 0; }
+  }
+
+  .sparkleWave{
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,.45) 0 2px, transparent 3px),
+      radial-gradient(circle at 75% 25%, rgba(255,255,255,.45) 0 2px, transparent 3px),
+      radial-gradient(circle at 40% 70%, rgba(255,255,255,.40) 0 2px, transparent 3px),
+      radial-gradient(circle at 65% 65%, rgba(255,255,255,.40) 0 2px, transparent 3px);
+    background-size: 100% 100%;
+    filter: blur(.2px);
+  }
+  .sparkleWave.show{
+    animation: sparkleWaveAnim 1100ms ease-out forwards;
+  }
+  @keyframes sparkleWaveAnim{
+    0%{ opacity:0; transform: scale(.92); }
+    25%{ opacity:.9; }
+    100%{ opacity:0; transform: scale(1.12); }
+  }
+
+</style>
+</head>
+<body>
+
+<button class="soundBtn" id="soundBtn">🔊 Ton an</button>
+
+<div class="bg" id="bg"></div>
+<div class="hearts" id="hearts"></div>
+<div class="finalOverlay" id="finalOverlay"></div>
+<div class="halo" id="halo"></div>
+<div class="sparkleWave" id="sparkleWave"></div>
+<div class="flash" id="flash"></div>
+
+
+<canvas id="confetti"></canvas>
+
+<div class="intro" id="intro">
+  <div class="box">
+    <h2>🎬 Eine kleine Überraschung…</h2>
+    <p>Tippe einmal auf <b>Start</b> 💖</p>
+    <div class="tap">Start ✨</div>
+    <div style="opacity:.85;font-size:12px;margin-top:10px">🔊 iPhone: Ton an + Lautstärke hoch</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card" id="card">
+    <div class="orbit" aria-hidden="true"></div>
+    <div class="content">
+      <h1>💘 Fatlinde, meine zukünftige Frau…</h1>
+      <p>Eine ganz wichtige Frage 😌💘<br>Willst du mein Valentinstag sein? ❤️</p>
+
+      <div class="btnArea" id="btnArea">
+        <button id="yes">Ja 😍</button>
+        <button id="no">Nein 🙃</button>
+      </div>
+
+      <div class="result" id="result">
+        <div class="sparkBurst" id="sparkBurst" aria-hidden="true"></div>
+        JA FÜR IMMER 💍❤️
+        <small>Jetzt bist du offiziell mein für immer ❤️</small>
+      </div>
+
+      <div class="hint">P.S. „Nein“ ist heute leider nicht verfügbar 😇</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   AUDIO (WebAudio piano + ding)
+   ========================= */
+let audioCtx;
+let master;
+let startedMusic = false;
+
+function midi(n){ return 440 * Math.pow(2,(n-69)/12); }
+
+function playNote(freq,t,vol){
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type="sine";
+  o.frequency.value=freq;
+
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+
+  o.connect(g);
+  g.connect(master);
+
+  o.start(t);
+  o.stop(t+1.2);
+}
+
+async function startMusicIfNeeded(){
+  if(startedMusic) return;
+  startedMusic=true;
+
+  const AC = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new AC();
+  await audioCtx.resume();
+
+  master = audioCtx.createGain();
+  master.gain.value = 0.18;
+  master.connect(audioCtx.destination);
+
+  const chords=[
+    [60,64,67], // C
+    [57,60,64], // Am
+    [53,57,60], // F
+    [55,59,62]  // G
+  ];
+
+  let i=0;
+  setInterval(()=>{
+    const t=audioCtx.currentTime+0.02;
+    const c=chords[i%chords.length];
+    playNote(midi(c[0]),t,0.08);
+    playNote(midi(c[1]),t+0.20,0.07);
+    playNote(midi(c[2]),t+0.40,0.06);
+    playNote(midi(c[1]),t+0.85,0.05);
+    i++;
+  },1300);
+}
+
+async function resumeAudioHard(){
+  // iPhone sometimes suspends after a while; this forces resume on user gesture
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!audioCtx) audioCtx = new AC();
+    await audioCtx.resume();
+    if(!master){
+      master = audioCtx.createGain();
+      master.gain.value = 0.18;
+      master.connect(audioCtx.destination);
+    }
+  }catch(e){}
+}
+
+function boostMusic(){
+  if(master && audioCtx){
+    master.gain.setTargetAtTime(0.28, audioCtx.currentTime, 0.5);
+  }
+}
+
+async function playDing(){
+  if(!audioCtx) return;
+  const o=audioCtx.createOscillator();
+  const g=audioCtx.createGain();
+  o.type="sine";
+  o.frequency.setValueAtTime(880,audioCtx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(620,audioCtx.currentTime+0.2);
+
+  g.gain.setValueAtTime(0.0001,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.4,audioCtx.currentTime+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.25);
+
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime+0.26);
+}
+
+/* =========================
+   “ULTIMA CHICCA” vibrazioni
+   ========================= */
+function vibe(pattern){
+  try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+}
+
+/* 🔊 Ton an button */
+const soundBtn = document.getElementById("soundBtn");
+soundBtn.addEventListener("click", async ()=>{
+  vibe(12);
+  await resumeAudioHard();
+  await startMusicIfNeeded();
+  // small visual feedback
+  soundBtn.textContent = "✅ Ton aktiv";
+  setTimeout(()=>soundBtn.textContent="🔊 Ton an", 1200);
+});
+soundBtn.addEventListener("touchstart", async (e)=>{
+  e.preventDefault();
+  vibe(12);
+  await resumeAudioHard();
+  await startMusicIfNeeded();
+  soundBtn.textContent = "✅ Ton aktiv";
+  setTimeout(()=>soundBtn.textContent="🔊 Ton an", 1200);
+}, {passive:false});
+
+/* ===== INTRO ===== */
+const intro = document.getElementById("intro");
+intro.addEventListener("touchstart", async (e)=>{
+  e.preventDefault();
+  intro.classList.add("hide");
+  document.body.classList.remove("cinematic");
+  vibe([18,10,18]);
+  await resumeAudioHard();
+  await startMusicIfNeeded();
+}, {passive:false});
+intro.addEventListener("click", async ()=>{
+  intro.classList.add("hide");
+  document.body.classList.remove("cinematic");
+  vibe([18,10,18]);
+  await resumeAudioHard();
+  await startMusicIfNeeded();
+});
+
+// vibrazione dolce all'apertura (se permesso)
+window.addEventListener("load", ()=>vibe(10));
+
+/* ===== HEARTS ===== */
+const heartsLayer = document.getElementById("hearts");
+let heartSpeed = 1;
+const heartEmojis = ["💖","💘","💕","✨"];
+
+function spawnHeart(){
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = heartEmojis[(Math.random()*heartEmojis.length)|0];
+
+  const x = Math.random()*100;
+  const drift = (Math.random()*20 - 10);
+  const dur = (5.6 + Math.random()*4.6) / heartSpeed;
+  const rot = (Math.random()*220 - 110) + "deg";
+  const size = 16 + Math.random()*16;
+
+  h.style.left = x + "vw";
+  h.style.fontSize = size + "px";
+  h.style.setProperty("--x","0vw");
+  h.style.setProperty("--drift", drift + "vw");
+  h.style.setProperty("--rot", rot);
+  h.style.animationDuration = dur + "s";
+
+  heartsLayer.appendChild(h);
+  setTimeout(()=>h.remove(), dur*1000 + 600);
+}
+setInterval(()=>{ spawnHeart(); if(Math.random()<0.35) spawnHeart(); }, 340);
+
+/* ===== NO scappa (senza sovrapporsi a YES) ===== */
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const btnArea = document.getElementById("btnArea");
+let noScale = 1, tries = 0;
+
+function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+function rectanglesOverlap(a,b){
+  return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+}
+function moveAndShrinkNo(){
+  tries++;
+  noScale = clamp(noScale * 0.90, 0.55, 1);
+
+  const area = btnArea.getBoundingClientRect();
+  const yesR = yesBtn.getBoundingClientRect();
+  const noW = noBtn.offsetWidth * noScale;
+  const noH = noBtn.offsetHeight * noScale;
+
+  const pad = 10;
+  const maxX = area.width - noW - pad;
+  const maxY = area.height - noH - pad;
+
+  for(let k=0; k<24; k++){
+    const x = pad + Math.random()*Math.max(1, maxX);
+    const y = pad + Math.random()*Math.max(1, maxY);
+
+    const left = area.left + x;
+    const top  = area.top + y;
+    const candidate = { left, top, right:left+noW, bottom:top+noH };
+
+    if(!rectanglesOverlap(candidate, yesR)){
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+      break;
+    }
+  }
+
+  noBtn.style.transform = `translate(0,0) scale(${noScale}) rotate(${(Math.random()*16-8).toFixed(1)}deg)`;
+
+  if (tries === 1) noBtn.textContent = "Hmm… 😅";
+  else if (tries === 2) noBtn.textContent = "Nope 😇";
+  else if (tries === 3) noBtn.textContent = "Fast… 😜";
+  else noBtn.textContent = "😶‍🌫️";
+
+  vibe(12);
+}
+noBtn.addEventListener("touchstart",(e)=>{ e.preventDefault(); moveAndShrinkNo(); }, {passive:false});
+noBtn.addEventListener("click",(e)=>{ e.preventDefault(); moveAndShrinkNo(); });
+
+/* ===== CONFETTI ===== */
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+let W,H,dpr;
+
+function resize(){
+  dpr = Math.max(1, window.devicePixelRatio || 1);
+  W = canvas.width  = Math.floor(window.innerWidth * dpr);
+  H = canvas.height = Math.floor(window.innerHeight * dpr);
+  canvas.style.width = window.innerWidth + "px";
+  canvas.style.height = window.innerHeight + "px";
+}
+window.addEventListener("resize", resize);
+resize();
+
+let pieces = [];
+function popConfetti(){
+  pieces = [];
+  const count = 240;
+  for(let i=0;i<count;i++){
+    pieces.push({
+      x: Math.random()*W, y: -20*dpr,
+      vx:(Math.random()*2-1)*7*dpr,
+      vy:(Math.random()*2+2)*7*dpr,
+      s:(Math.random()*6+4)*dpr,
+      r:Math.random()*Math.PI*2,
+      vr:(Math.random()*2-1)*0.2
+    });
+  }
+  let frames=0;
+  (function tick(){
+    frames++;
+    ctx.clearRect(0,0,W,H);
+    for(const p of pieces){
+      p.x+=p.vx; p.y+=p.vy;
+      p.vy*=0.992; p.vy+=0.22*dpr;
+      p.r+=p.vr;
+      const hue=(p.x/W)*360;
+      ctx.fillStyle = `hsl(${hue} 90% 60%)`;
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.r);
+      ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6);
+      ctx.restore();
+    }
+    pieces = pieces.filter(p=>p.y < H + 80*dpr);
+    if(frames < 280 && pieces.length) requestAnimationFrame(tick);
+    else ctx.clearRect(0,0,W,H);
+  })();
+}
+
+/* ===== Sparkle burst ===== */
+const sparkBurst = document.getElementById("sparkBurst");
+function doSparkBurst(){
+  sparkBurst.innerHTML = "";
+  for(let i=0;i<16;i++){
+    const d = document.createElement("div");
+    d.className = "sparkDot";
+    d.style.left = (5 + Math.random()*90) + "%";
+    d.style.top  = (10 + Math.random()*80) + "%";
+    d.style.transform = `scale(${0.7 + Math.random()*1.2})`;
+    sparkBurst.appendChild(d);
+  }
+  sparkBurst.classList.remove("show");
+  void sparkBurst.offsetWidth;
+  sparkBurst.classList.add("show");
+}
+
+/* ===== GOD MODE ===== */
+function showGodMode(){
+  const god = document.createElement("div");
+  god.className = "god";
+  god.textContent = "💍 Das war die richtige Antwort ❤️";
+  document.body.appendChild(god);
+  setTimeout(()=>{ god.style.opacity = "1"; }, 40);
+  setTimeout(()=>{
+    god.style.opacity = "0";
+    setTimeout(()=>god.remove(), 520);
+  }, 1800);
+}
+
+
+/* ===== FINAL 999+ effects ===== */
+const flash = document.getElementById("flash");
+const sparkleWave = document.getElementById("sparkleWave");
+
+function trigger999plus(){
+  if(flash){
+    flash.classList.remove("show");
+    void flash.offsetWidth;
+    flash.classList.add("show");
+  }
+  if(sparkleWave){
+    sparkleWave.classList.remove("show");
+    void sparkleWave.offsetWidth;
+    sparkleWave.classList.add("show");
+  }
+}
+
+/* ===== YES: FINALE ===== */
+const result = document.getElementById("result");
+const finalOverlay = document.getElementById("finalOverlay");
+const bg = document.getElementById("bg");
+const card = document.getElementById("card");
+
+yesBtn.addEventListener("click", async ()=>{
+  document.body.classList.add("cinematic"); // FINAL 999
+  await resumeAudioHard();
+  await startMusicIfNeeded();
+  showGodMode();
+  trigger999plus();
+
+  noBtn.style.display="none";
+  result.classList.add("show");
+  doSparkBurst();
+  popConfetti();
+
+  heartSpeed = 0.55;
+  bg.classList.add("final");
+  finalOverlay.classList.add("show");
+
+  card.classList.add("shake");
+  setTimeout(()=>card.classList.remove("shake"), 380);
+
+  boostMusic();
+  await playDing();
+  vibe([20,12,20]);
+});
+</script>
+</body>
+</html>
